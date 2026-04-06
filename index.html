@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm TA9 Unit 10</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(120deg,#36d1dc,#5b86e5);
+}
+.container{
+    max-width:1000px;
+    margin:20px auto;
+    background:#fff;
+    padding:20px;
+    border-radius:12px;
+}
+h2,h3{text-align:center;}
+input{
+    padding:10px;
+    margin:5px;
+    width:45%;
+}
+button{
+    padding:10px 15px;
+    border:none;
+    background:#2980b9;
+    color:#fff;
+    border-radius:6px;
+    cursor:pointer;
+}
+button:hover{background:#1c5980;}
+.question{margin:12px 0;}
+.correct{color:green;}
+.wrong{color:red;}
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:6px;
+    text-align:center;
+}
+@media(max-width:600px){input{width:100%;}}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="start">
+<h2>TRẮC NGHIỆM TIẾNG ANH 9 - UNIT 10</h2>
+<h3>Từ vựng Du lịch</h3>
+<input id="name" placeholder="Họ tên">
+<input id="class" placeholder="Lớp"><br>
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+
+<div class="container" id="quiz" style="display:none;"></div>
+<div class="container" id="result" style="display:none;"></div>
+
+<div class="container">
+<h3>Bảng tổng hợp</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+<button onclick="clearData()">Xóa bảng</button>
+</div>
+
+<script>
+
+const vocab = [
+["tan","cháy nắng"],
+["destination","điểm đến"],
+["holidaymaker","khách du lịch"],
+["visa","thị thực"],
+["passport","hộ chiếu"],
+["estimate","ước tính"],
+["fixed","cố định"],
+["detailed","chi tiết"],
+["traveller","du khách"],
+["guest house","nhà nghỉ"],
+["cruise","du thuyền"],
+["seafood","hải sản"],
+["leisure holiday","kỳ nghỉ thư giãn"],
+["reference","tham khảo"],
+["budget","ngân sách"],
+["fixed itinerary","lịch trình cố định"],
+["entrance ticket","vé vào cửa"],
+["smooth trip","chuyến đi suôn sẻ"],
+["ruinous site","di tích"],
+["travel agent","đại lý du lịch"],
+["travel agency","công ty du lịch"],
+["vacation","kỳ nghỉ"],
+["payment","thanh toán"],
+["homestay","nhà dân"],
+["trip itinerary","lịch trình chuyến đi"],
+["self-guided tour","du lịch tự túc"],
+["package holiday","tour trọn gói"],
+["heritage","di sản"],
+["process","quá trình"],
+["waterfall","thác nước"],
+["floating market","chợ nổi"],
+["ancient city","thành phố cổ"],
+["must-go","điểm nên đến"],
+["transportation","phương tiện"],
+["terminal","nhà ga"],
+["habitat","môi trường sống"],
+["domestic","trong nước"],
+["safari","du lịch hoang dã"],
+["sports tourism","du lịch thể thao"],
+["local food","ẩm thực địa phương"],
+["shopping holiday","du lịch mua sắm"],
+["natural beauty","vẻ đẹp tự nhiên"],
+["mention","đề cập"],
+["book","đặt"],
+["food tourism","du lịch ẩm thực"],
+["delicious","ngon"],
+["international","quốc tế"],
+["domestic tourism","du lịch nội địa"],
+["travel app","ứng dụng du lịch"],
+["accommodation","chỗ ở"],
+["terraced field","ruộng bậc thang"]
+];
+
+let questions=[];
+
+function shuffle(arr){return arr.sort(()=>Math.random()-0.5);}
+
+function createQuestions(){
+    vocab.forEach(v=>{
+        let opts=[v[1]];
+        while(opts.length<4){
+            let r=vocab[Math.floor(Math.random()*vocab.length)][1];
+            if(!opts.includes(r)) opts.push(r);
+        }
+        opts=shuffle(opts);
+        questions.push({q:v[0],a:opts,c:opts.indexOf(v[1])});
+    });
+}
+createQuestions();
+
+function startQuiz(){
+    let name=document.getElementById("name").value;
+    let cls=document.getElementById("class").value;
+    if(!name||!cls){alert("Nhập đủ thông tin");return;}
+
+    document.getElementById("start").style.display="none";
+    let quiz=document.getElementById("quiz");
+    quiz.style.display="block";
+
+    questions.forEach((q,i)=>{
+        let div=document.createElement("div");
+        div.className="question";
+        div.innerHTML=`<b>Câu ${i+1}: ${q.q}</b><br>`+
+        q.a.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label><br>`).join("");
+        quiz.appendChild(div);
+    });
+
+    quiz.innerHTML+=`<button onclick="submitQuiz()">Nộp bài</button>`;
+}
+
+function submitQuiz(){
+    let correct=0,html="";
+    questions.forEach((q,i)=>{
+        let ans=document.querySelector(`input[name=q${i}]:checked`);
+        let u=ans?Number(ans.value):-1;
+        if(u===q.c) correct++;
+        html+=`<p class="${u===q.c?'correct':'wrong'}">
+        Câu ${i+1}: ${u===q.c?'Đúng':'Sai'} (Đáp án: ${q.a[q.c]})
+        </p>`;
+    });
+
+    let score=(correct/questions.length*10).toFixed(2);
+
+    document.getElementById("quiz").style.display="none";
+    let res=document.getElementById("result");
+    res.style.display="block";
+    res.innerHTML=`<h2>Kết quả</h2>
+    <p>Đúng: ${correct}/${questions.length}</p>
+    <p>Điểm: ${score}</p>
+    ${html}
+    <button onclick="location.reload()">Làm lại</button>`;
+
+    save(correct,score);
+}
+
+function save(correct,score){
+    let data=JSON.parse(localStorage.getItem("quiz51"))||[];
+    data.push({
+        name:document.getElementById("name").value,
+        class:document.getElementById("class").value,
+        correct,score,
+        time:new Date().toLocaleString()
+    });
+    localStorage.setItem("quiz51",JSON.stringify(data));
+    loadTable();
+}
+
+function loadTable(){
+    let data=JSON.parse(localStorage.getItem("quiz51"))||[];
+    let tb=document.getElementById("table");
+    tb.innerHTML="";
+    data.forEach((d,i)=>{
+        tb.innerHTML+=`<tr>
+        <td>${i+1}</td>
+        <td>${d.name}</td>
+        <td>${d.class}</td>
+        <td>${d.correct}</td>
+        <td>${d.score}</td>
+        <td>${d.time}</td>
+        </tr>`;
+    });
+}
+
+function clearData(){
+    localStorage.removeItem("quiz51");
+    loadTable();
+}
+
+loadTable();
+
+</script>
+
+</body>
+</html>
